@@ -170,6 +170,17 @@ def restore_duskmate_configuration(encoded):
                 if isinstance(setting_id, str) and isinstance(value, (str, int, float, bool)):
                     addon.setSetting(setting_id, str(value))
             restored.append(addon_id)
+        backed_skin = payload.get("kodi", {}).get("skin", "")
+        if (
+            backed_skin == "skin.duskmate"
+            and installed_version("skin.duskmate")
+            and xbmc.getSkinDir() != "skin.duskmate"
+        ):
+            if not activate_skin(xbmc.Monitor()):
+                xbmc.log(
+                    "Duskmate installer: settings restored but backed-up Duskmate skin could not be activated",
+                    xbmc.LOGWARNING,
+                )
         xbmc.log("Duskmate installer: restored settings for {}".format(", ".join(restored)), xbmc.LOGINFO)
         return True
     except Exception as exc:

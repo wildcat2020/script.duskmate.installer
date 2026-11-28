@@ -44,7 +44,7 @@ def return_to_package(package):
 
 
 ADDONS = (
-    ("skin.duskmate", "0.3.5"),
+    ("skin.duskmate", "0.3.7"),
     ("plugin.video.duskmate", "6.21.5.44"),
     ("service.duskmate.upnext", "1.4.1.2"),
 )
@@ -60,9 +60,9 @@ OFFICIAL_DEPENDENCIES = (
 )
 TRAKT_ADDON = ("script.module.duskmate.sync.trakt", "1.2.9.11")
 MARKER = xbmcvfs.translatePath(
-    "special://profile/addon_data/script.duskmate.installer/bootstrap-1.0.17.done"
+    "special://profile/addon_data/script.duskmate.installer/bootstrap-1.0.18.done"
 )
-RUNNING_PROPERTY = "Duskmate.InstallerRunning.1.0.17"
+RUNNING_PROPERTY = "Duskmate.InstallerRunning.1.0.18"
 
 PINNED_PACKAGES = dict(
     ADDONS + EMBEDDED_DEPENDENCIES + (TRAKT_ADDON,)
@@ -86,6 +86,31 @@ DUSKMATE_PACKAGES = (
 )
 
 BACKUP_PROPERTY = "Duskmate.Backup.Payload"
+TRANSITION_WINDOW_ID = 1111
+TRANSITION_ACTIVE = "Duskmate.Transition.Active"
+TRANSITION_TITLE = "Duskmate.Transition.Title"
+TRANSITION_ARTWORK = "Duskmate.Transition.Artwork"
+
+
+def show_playback_transition(title="", artwork=""):
+    """Show the skin-owned Duskmate → Kodi hand-off until video starts or times out."""
+    window = xbmcgui.Window(10000)
+    window.setProperty(TRANSITION_TITLE, title[:180])
+    window.setProperty(TRANSITION_ARTWORK, artwork[:2048])
+    window.setProperty(TRANSITION_ACTIVE, "true")
+    xbmc.executebuiltin("ActivateWindow({})".format(TRANSITION_WINDOW_ID))
+
+    monitor = xbmc.Monitor()
+    player = xbmc.Player()
+    for _ in range(180):
+        if monitor.abortRequested() or player.isPlayingVideo():
+            break
+        if monitor.waitForAbort(0.25):
+            break
+    xbmc.executebuiltin("Dialog.Close({},true)".format(TRANSITION_WINDOW_ID))
+    window.clearProperty(TRANSITION_ACTIVE)
+    window.clearProperty(TRANSITION_TITLE)
+    window.clearProperty(TRANSITION_ARTWORK)
 
 
 def backup_duskmate_configuration():
@@ -653,6 +678,8 @@ if __name__ == "__main__":
     return_package = args.get("return_package", DUSKMATE_ANDROID_PACKAGE)
     if action == "return":
         return_to_package(return_package)
+    elif action == "transition":
+        show_playback_transition(args.get("title", ""), args.get("artwork", ""))
     elif action == "backup":
         backup_duskmate_configuration()
     elif action == "restore":

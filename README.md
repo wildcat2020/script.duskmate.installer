@@ -4,6 +4,10 @@
 It is invoked through Kodi's native JSON-RPC `Addons.ExecuteAddon` method and asks Kodi to install
 only the components explicitly selected by the viewer from `repository.duskmate`.
 
+The `transition` action is the narrow runtime bridge for the skin-owned Duskmate → Kodi hand-off.
+It sets only the selected title and artwork as transient Kodi window properties, opens custom skin
+window 1111, and clears the properties when video starts or the bounded wait expires.
+
 It also exposes an explicit `uninstall` action for the product's uninstall/recovery flow. That
 action removes only the fixed list of Duskmate-owned Kodi packages and their settings. It leaves
 Kodi libraries, sources, artwork caches, generated media and unrelated add-ons untouched.

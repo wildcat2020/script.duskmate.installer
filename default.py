@@ -59,13 +59,14 @@ OFFICIAL_DEPENDENCIES = (
     ("script.module.qrcode", "6.1.0"),
 )
 TRAKT_ADDON = ("script.module.duskmate.sync.trakt", "1.2.9.11")
+BACKUP_ADDON = ("script.duskmate.backup", "0.1.0")
 MARKER = xbmcvfs.translatePath(
-    "special://profile/addon_data/script.duskmate.installer/bootstrap-1.0.18.done"
+    "special://profile/addon_data/script.duskmate.installer/bootstrap-1.0.19.done"
 )
-RUNNING_PROPERTY = "Duskmate.InstallerRunning.1.0.18"
+RUNNING_PROPERTY = "Duskmate.InstallerRunning.1.0.19"
 
 PINNED_PACKAGES = dict(
-    ADDONS + EMBEDDED_DEPENDENCIES + (TRAKT_ADDON,)
+    ADDONS + EMBEDDED_DEPENDENCIES + (TRAKT_ADDON, BACKUP_ADDON)
 )
 
 # Exact product-owned packages.  The uninstall route intentionally does not discover packages
@@ -73,6 +74,7 @@ PINNED_PACKAGES = dict(
 # name happens to contain "duskmate".
 DUSKMATE_PACKAGES = (
     "service.duskmate.upnext",
+    "script.duskmate.backup",
     "script.module.duskmate.sync.trakt",
     "script.module.duskmate.sync.kodi",
     "script.module.duskmate.sync.mdblist",
@@ -414,6 +416,7 @@ def _deploy(
     include_helper=True,
     include_upnext=False,
     include_trakt=False,
+    include_backup=False,
     skin_only=False,
     return_package=DUSKMATE_ANDROID_PACKAGE,
 ):
@@ -454,6 +457,8 @@ def _deploy(
         packages += (ADDONS[2],)
     if include_trakt:
         packages += (TRAKT_ADDON,)
+    if include_backup:
+        packages += (BACKUP_ADDON,)
     for addon_id, expected_version in packages:
         if monitor.abortRequested():
             return
@@ -485,8 +490,8 @@ def _deploy(
     marker.close()
     xbmc.log(
         "Duskmate installer: approved deployment complete "
-        "(helper={}, skin={}, upnext={}, trakt={})".format(
-            include_helper, include_skin, include_upnext, include_trakt
+        "(helper={}, skin={}, upnext={}, trakt={}, backup={})".format(
+            include_helper, include_skin, include_upnext, include_trakt, include_backup
         ),
         xbmc.LOGINFO,
     )
@@ -498,6 +503,7 @@ def deploy(
     include_helper=True,
     include_upnext=False,
     include_trakt=False,
+    include_backup=False,
     skin_only=False,
     return_package=DUSKMATE_ANDROID_PACKAGE,
 ):
@@ -514,6 +520,7 @@ def deploy(
             include_helper=include_helper,
             include_upnext=include_upnext,
             include_trakt=include_trakt,
+            include_backup=include_backup,
             skin_only=skin_only,
             return_package=return_package,
         )
@@ -708,6 +715,7 @@ if __name__ == "__main__":
                 include_skin=enabled(args, "skin"),
                 include_upnext=enabled(args, "upnext"),
                 include_trakt=enabled(args, "trakt"),
+                include_backup=enabled(args, "backup"),
                 skin_only=enabled(args, "skin_only"),
                 return_package=return_package,
             )

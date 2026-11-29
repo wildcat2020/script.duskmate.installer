@@ -59,11 +59,11 @@ OFFICIAL_DEPENDENCIES = (
     ("script.module.qrcode", "6.1.0"),
 )
 TRAKT_ADDON = ("script.module.duskmate.sync.trakt", "1.2.9.11")
-BACKUP_ADDON = ("script.duskmate.backup", "0.1.2")
+BACKUP_ADDON = ("script.duskmate.backup", "0.1.4")
 MARKER = xbmcvfs.translatePath(
-    "special://profile/addon_data/script.duskmate.installer/bootstrap-1.0.20.done"
+    "special://profile/addon_data/script.duskmate.installer/bootstrap-1.0.21.done"
 )
-RUNNING_PROPERTY = "Duskmate.InstallerRunning.1.0.20"
+RUNNING_PROPERTY = "Duskmate.InstallerRunning.1.0.21"
 
 PINNED_PACKAGES = dict(
     ADDONS + EMBEDDED_DEPENDENCIES + (TRAKT_ADDON, BACKUP_ADDON)
